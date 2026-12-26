@@ -3,30 +3,773 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wick ($WICK)</title>
-<meta name="description" content="Wick: tap orbs on Solana's live chart. Free to play. Top 5 paid every 15 minutes.">
+<title>Wick ($WICK): catch the wick</title>
+<meta name="description" content="Tap orbs on Solana's live chart. Free to play. Top 5 paid every 15 minutes.">
+<meta property="og:image" content="https://catchthewick.fun/mascot.png">
+<meta name="claude:search" content="A playable demo of Wick ($WICK), a free-to-play tap game. A candle mascot rides live SOL price candlesticks through floating multiplier orbs; tap orbs ahead of him and if he passes through one you win points. Every 15 minutes the top 5 are paid from creator fees to a wallet address they paste in. Dark candlelit app design with glass panels, characters you can dress up, chat and invite links.">
 <link rel="icon" href="favicon.png" type="image/png">
-<meta property="og:image" content="mascot.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
+:root{color-scheme:dark;--bg:#110a07;--ink:#fff4ec;--mist:#bba697;--line:rgba(255,228,208,.09);--glass:rgba(255,236,222,.045);--glass2:rgba(255,236,222,.08);--flame:#ff7a2f;--gold:#ffc35a;--grad:linear-gradient(135deg,#ffc35a,#ff6a3d);--win:#5fe3a1}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
 html,body{height:100%}
-body{background:radial-gradient(900px 600px at 50% 30%,rgba(255,120,45,.22),transparent 60%),#110a07;color:#fff4ec;font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;display:grid;place-items:center;padding:24px;text-align:center}
-img{width:min(220px,50vw);height:auto;border-radius:28%;box-shadow:0 30px 80px -20px rgba(255,120,45,.5);animation:bob 3s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-8px)}}
-@media (prefers-reduced-motion:reduce){img{animation:none}}
-h1{font-size:clamp(56px,12vw,96px);font-weight:800;letter-spacing:-.04em;margin-top:24px;line-height:1}
-p{color:#bba697;font-size:18px;margin-top:12px;max-width:32ch;margin-inline:auto}
-.pill{display:inline-block;margin-top:24px;padding:10px 20px;border-radius:999px;background:linear-gradient(135deg,#ffc35a,#ff6a3d);color:#2a1205;font-weight:800}
+body{background:radial-gradient(1200px 600px at 20% -10%,rgba(255,120,45,.14),transparent 60%),var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:10px}
+h2{font-size:15px;font-weight:700;letter-spacing:-.01em}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:20px;box-shadow:0 20px 50px -20px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.04)}
+.input{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);padding:0 14px;font-size:16px}
+.input:focus{border-color:rgba(255,195,90,.5);outline:none}
+.btn{height:46px;border-radius:12px;padding:0 18px;font-weight:700;background:var(--grad);color:#2a1205;box-shadow:0 8px 24px -8px rgba(255,110,50,.6)}
+.btn:hover{filter:brightness(1.06)}
+.btn.ghost{background:var(--glass2);color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+.row{display:flex;gap:8px;margin-top:10px}
+.small{font-size:13px;color:var(--mist);margin-top:10px;line-height:1.5}
+label{display:block;font-size:13px;font-weight:600;color:var(--mist);margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+
+<style>
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px max(16px,2.5vw);background:rgba(17,10,7,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;margin-right:6px}
+.brand .logo{width:34px;height:34px;border-radius:10px}
+.brand b{font-weight:800;font-size:20px;letter-spacing:-.03em}
+.pill{display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:999px;background:var(--glass);border:1px solid var(--line);font-size:13px;font-weight:600;white-space:nowrap;color:var(--mist)}
+.pill strong{color:var(--ink);font-weight:700}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--win);box-shadow:0 0 8px var(--win)}
+.pill.hot{background:rgba(255,122,47,.12);border-color:rgba(255,122,47,.3);color:#ffcfae}
+.pill.hot strong{color:#fff}
+.pts strong{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+#faces{display:flex}#faces img{width:20px;height:24px;margin-right:-5px}
+button.pill{cursor:pointer}button.pill:hover{background:var(--glass2)}
+.sp{flex:1}
+.nav{display:flex;gap:6px}
+.navb{height:36px;padding:0 14px;border-radius:999px;font-weight:700;font-size:13px;color:var(--ink);background:var(--glass2);border:1px solid var(--line);white-space:nowrap;display:flex;align-items:center;gap:6px}
+.navb:hover{background:rgba(255,236,222,.12)}
+.navb img{width:24px;height:28px;margin-left:-6px}
+.navb.help{width:36px;padding:0;justify-content:center;background:var(--grad);color:#2a1205;border:0}
+@media (max-width:760px){header{gap:8px}.sp{display:none}.nav{width:100%}.navb{flex:1;justify-content:center}.navb.help{flex:none}.pill{height:32px;font-size:12px;padding:0 10px}.hide-sm{display:none}}
+</style>
+<header>
+  <div class="brand">
+    <img class="logo" src="mascot.png" alt="">
+    <b>wick</b>
+  </div>
+  <span class="pill hide-sm"><span class="dot"></span>SOL <strong id="price">$61.16</strong></span>
+  <span class="pill hot" id="paychip">Payout in <strong id="timer">15:00</strong></span>
+  <span class="pill pts">Points <strong id="pts">1,000</strong></span>
+  <span class="pill"><span id="faces"></span><strong id="online">0</strong> playing</span>
+  <a class="pill" id="xlink" href="https://x.com/catchthewickpf" target="_blank" rel="noopener">X</a>
+  <button class="pill" id="cachip" type="button" aria-label="Copy contract address">$WICK <strong id="catext">CA soon</strong></button>
+  <span class="sp"></span>
+  <nav class="nav" aria-label="Panels">
+    <button class="navb" id="nav-earn" data-open="p-earn" type="button">Earn</button>
+    <button class="navb" id="nav-invite" data-open="p-invite" type="button">Invite</button>
+    <button class="navb" id="nav-me" data-open="p-me" type="button"><img id="meav" alt="">Wicky</button>
+    <button class="navb help" id="helpb" type="button" aria-label="How to play">?</button>
+  </nav>
+</header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:16px max(16px,2.5vw);height:calc(100% - 61px);min-height:600px}
+.stage{position:relative;display:flex;flex-direction:column;overflow:hidden;padding:0}
+.lede{padding:14px 18px 0;font-size:14px;color:var(--mist);position:absolute;left:0;top:0;z-index:2;pointer-events:none}
+.lede b{color:var(--ink);font-weight:700}
+#cv{display:block;width:100%;flex:1;min-height:360px;touch-action:manipulation}
+#toast{position:absolute;left:50%;top:52px;transform:translate(-50%,-6px);background:rgba(20,12,8,.9);border:1px solid rgba(255,195,90,.35);color:var(--ink);font-weight:700;border-radius:999px;padding:9px 18px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;max-width:90%;text-align:center;font-size:14px;box-shadow:0 10px 30px -10px rgba(255,120,45,.6)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.ctrl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line);background:rgba(0,0,0,.18)}
+.ctrl > span{font-size:13px;font-weight:600;color:var(--mist)}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid var(--line);flex:1;max-width:380px}
+.stake{height:38px;border-radius:10px;font-weight:700;color:var(--mist);transition:background .15s,color .15s}
+.stake:hover{color:var(--ink)}
+.stake[aria-pressed=true]{background:var(--grad);color:#2a1205;box-shadow:0 6px 18px -6px rgba(255,110,50,.7)}
+.ctrl small{margin-left:auto;font-size:12px;color:var(--mist)}
+.side{display:flex;flex-direction:column;gap:16px;overflow-y:auto;padding-right:2px}
+.side .glass{padding:16px}
+.side h2{margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.side h2 span{font-size:12px;font-weight:600;color:var(--mist)}
+.board{list-style:none;display:grid;gap:4px}
+.board li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 10px;border-radius:12px;font-size:14px}
+.board li b{font-weight:800;color:var(--mist);font-size:13px}
+.board li.paid b{color:var(--gold)}
+.board li span{display:flex;align-items:center;gap:8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.board li img{width:22px;height:26px;flex:none}
+.board li em{font-style:normal;font-weight:700;font-size:13px}
+.board li em i{font-style:normal;color:var(--gold);margin-left:6px;font-weight:600}
+.board li.me{background:rgba(255,122,47,.12);border:1px solid rgba(255,122,47,.28)}
+.board li.empty{display:block;color:var(--mist);font-size:13px;border:1px dashed var(--line)}
+.paylist{list-style:none;display:grid;gap:4px;margin-top:10px}
+.paylist li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;font-size:13px;padding:6px 8px;border-radius:10px;background:rgba(0,0,0,.2)}
+.paylist li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.paylist li.empty{display:block;color:var(--mist);background:none;padding:0}
+.paylist a{color:var(--gold);font-weight:700;text-decoration:none}.paylist em{font-style:normal;color:var(--mist)}
+.conn{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);background:rgba(20,12,8,.92);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13px;color:var(--mist)}
+.conn[hidden]{display:none}
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--win);box-shadow:0 0 8px var(--win);margin-right:6px;vertical-align:middle}
+#msgs li span{min-width:0}
+.myrank{margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(255,122,47,.1);border:1px solid rgba(255,122,47,.25);font-size:13px;font-weight:600;color:#ffd9bf}
+.pot{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pot div{border-radius:14px;padding:12px;background:rgba(0,0,0,.22);border:1px solid var(--line)}
+.pot b{display:block;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.pot div:first-child b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pot span{font-size:12px;color:var(--mist)}
+#msgs{list-style:none;height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px}
+#msgs li{font-size:14px;display:flex;gap:8px;align-items:flex-start;line-height:1.4}
+#msgs img{width:22px;height:26px;flex:none}
+#msgs b{font-weight:700;margin-right:6px;color:#ffd9bf}
+#chatf .input{flex:3}
+#chatf .btn{flex:1;padding:0 12px}
+@media (max-width:760px){.seg{max-width:none;flex-basis:100%;order:2}.ctrl small{margin-left:auto}.lede{padding-right:70px}}
+@media (max-width:980px){main{grid-template-columns:1fr;height:auto}#cv{flex:none;height:62vh;min-height:380px}.side{overflow:visible}}
+</style>
 <main>
-  <img src="mascot.png" alt="Wicky, a cheerful candle mascot">
-  <h1>wick</h1>
-  <p>Tap orbs on Solana's live chart. Free to play. Top 5 paid every 15 minutes.</p>
-  <span class="pill">Launching soon</span>
+  <section class="glass stage">
+    <p class="lede">Wicky rides the SOL price. <b>Tap orbs ahead of him</b> to multiply your points.</p>
+    <canvas id="cv" aria-label="A candle mascot rides the glowing SOL price line through multiplier orbs. Tap orbs ahead of him."></canvas>
+    <div id="toast" role="status"></div>
+    <div id="conn" class="conn">Connecting to the game...</div>
+    <div class="ctrl" id="p-stake">
+      <span>Spend per tap</span>
+      <div class="seg">
+        <button class="stake" data-v="10" aria-pressed="false">10</button>
+        <button class="stake" data-v="25" aria-pressed="true">25</button>
+        <button class="stake" data-v="50" aria-pressed="false">50</button>
+        <button class="stake" data-v="100" aria-pressed="false">100</button>
+      </div>
+      <small><span class="live-dot"></span>Live SOL price</small>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="glass" id="p-board">
+      <h2>Top 5 <span>paid every 15 min</span></h2>
+      <ol class="board" id="board"></ol>
+      <p class="myrank" id="myrank"></p>
+      <p class="small">Every 15 minutes, the top 5 share half of all creator fees: 35%, 25%, 18%, 12% and 10%. We'll open it up to the top 10 as fees grow.</p>
+    </div>
+    <div class="glass" id="p-pot">
+      <h2>Live pot</h2>
+      <div class="pot"><div><b id="pot">-</b><span>this round</span></div><div><b id="paid">0.00 SOL</b><span>paid out so far</span></div></div>
+      <ul class="paylist" id="paylist"></ul>
+      <p class="small" id="potnote">Every payout links to its transaction so anyone can check.</p>
+    </div>
+    <div class="glass" id="p-chat">
+      <h2>Chat</h2>
+      <ul id="msgs" aria-live="polite"></ul>
+      <form id="chatf" class="row">
+        <input class="input" id="chatin" maxlength="120" autocomplete="off" placeholder="Say something">
+        <button class="btn" type="submit">Send</button>
+      </form>
+      <p class="small" id="chatnote">Be nice. Messages with banned words don't send.</p>
+    </div>
+  </aside>
 </main>
+
+<style>
+.stash{display:none}
+.below{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;padding:0 max(16px,2.5vw) 32px;align-items:start}
+.below .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:980px){.below{grid-template-columns:1fr}}
+@media (max-width:600px){.below .tiles{grid-template-columns:1fr}}
+.panel{padding:18px}
+.panel h2{font-size:20px;font-weight:800;letter-spacing:-.02em;margin-bottom:14px}
+.me-top{display:grid;grid-template-columns:116px minmax(0,1fr);gap:14px;align-items:center}
+#mecv{width:116px;height:126px;border-radius:18px;background:radial-gradient(circle at 50% 30%,rgba(255,140,60,.25),rgba(0,0,0,.25));border:1px solid var(--line)}
+.me-name .btn{width:100%;margin-top:8px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid var(--line);margin:16px 0 10px}
+.tab{height:36px;border-radius:10px;font-weight:700;font-size:13px;color:var(--mist)}
+.tab[aria-selected=true]{background:var(--glass2);color:var(--ink)}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.opt{height:66px;border-radius:14px;background:rgba(0,0,0,.22);border:1px solid var(--line);display:grid;place-items:center;transition:border-color .15s}
+.opt:hover{border-color:rgba(255,195,90,.35)}
+.opt img{width:40px;height:47px}
+.opt[aria-pressed=true]{border-color:var(--gold);background:rgba(255,195,90,.1);box-shadow:0 0 0 1px var(--gold) inset}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.stats div{border-radius:14px;padding:10px;text-align:center;background:rgba(0,0,0,.22);border:1px solid var(--line)}
+.stats b{display:block;font-size:18px;font-weight:800}
+.stats span{font-size:12px;color:var(--mist)}
+#wmsg{font-size:13px;color:var(--mist);margin-top:10px}
+#reflink{flex:2}
+.earnart{display:block;width:100%;aspect-ratio:3/1;object-fit:cover;object-position:right center;border-radius:14px;margin-bottom:16px}
+.tiles{display:grid;gap:10px}
+.tile{padding:16px;border-radius:16px;background:rgba(0,0,0,.22);border:1px solid var(--line)}
+.tile .big{font-size:28px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-bottom:6px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tile h3{font-size:15px;font-weight:700;margin-bottom:4px}
+.tile p{font-size:14px;color:var(--mist)}
+</style>
+<section class="below">
+  <div class="slot-earn"></div>
+  <div class="slot-invite"></div>
+</section>
+<div class="stash">
+  <div class="glass panel" id="p-me">
+    <h2>Your Wicky</h2>
+    <div class="me-top">
+      <canvas id="mecv" width="240" height="260" aria-label="Your character"></canvas>
+      <div class="me-name">
+        <label for="uname">Name</label>
+        <input class="input" id="uname" maxlength="16" autocomplete="off" spellcheck="false">
+        <button class="btn ghost" id="shuffle" type="button">Shuffle look</button>
+      </div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" class="tab" data-k="col" aria-selected="true" type="button">Colour</button>
+      <button role="tab" class="tab" data-k="face" aria-selected="false" type="button">Face</button>
+      <button role="tab" class="tab" data-k="hat" aria-selected="false" type="button">Hat</button>
+    </div>
+    <div class="opts" id="opts"></div>
+    <div class="stats"><div><b id="stTaps">0</b><span>taps</span></div><div><b id="stHits">0</b><span>hits</span></div><div><b id="stBest">-</b><span>best hit</span></div></div>
+    <label for="wallet">Wallet address for payouts</label>
+    <input class="input" id="wallet" autocomplete="off" spellcheck="false" placeholder="Paste your address">
+    <div class="row"><button class="btn" id="lock" type="button" style="flex:1">Lock it in</button><button class="btn ghost" id="unlock" type="button" hidden style="flex:1">Change</button></div>
+    <p id="wmsg">Just paste the address you want paid to. No connecting your wallet, no signing, nothing to approve.</p>
+  </div>
+
+  <div class="glass panel" id="p-invite">
+    <h2>Invite friends</h2>
+    <p class="small" style="margin:0 0 12px">Get 100 bonus points every round for each friend playing from your link.</p>
+    <div class="row" style="margin:0"><input class="input" id="reflink" readonly value="catchthewick.fun/?r=you" aria-label="Your invite link"><button class="btn" id="copyref" type="button">Copy</button></div>
+  </div>
+
+  <section class="glass panel" id="p-earn">
+    <img class="earnart" src="banner.jpg" alt="Wicky riding the price line toward 2x, 5x, 12x and 50x orbs">
+    <h2>How you get paid</h2>
+    <div class="tiles">
+      <div class="tile"><div class="big">1,000</div><h3>Free points every round</h3><p>Everyone starts each 15-minute round with 1,000 points. No deposit, nothing to lose.</p></div>
+      <div class="tile"><div class="big">25 → 100</div><h3>Catch a 4x orb</h3><p>Spend 25 points on a 4x orb. If Wicky flies through it you get 100 back. Miss and the 25 is gone.</p></div>
+      <div class="tile"><div class="big">Top 5</div><h3>Paid every 15 minutes</h3><p>Finish the round in the top 5 and you split half of all creator fees. Just hold some $WICK to qualify.</p></div>
+      <div class="tile"><div class="big">50x+</div><h3>Wick bounty</h3><p>Catch a 50x or bigger and get a small instant bonus from the same fee pot.</p></div>
+    </div>
+  </section>
+</div>
+
+<style>
+#onboard{position:fixed;inset:0;z-index:45;background:rgba(5,3,2,.75);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px}
+#onboard[hidden]{display:none}
+.obox{width:min(460px,100%);max-height:100%;overflow-y:auto;background:#160d09;border:1px solid rgba(255,195,90,.25);border-radius:24px;padding:18px;box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}
+.ohead{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.ohead img{width:64px;height:64px;border-radius:16px;flex:none}
+.ohead h2{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.ohead p{font-size:14px;color:var(--mist)}
+.obox #p-me{background:none;border:0;box-shadow:none;padding:0}
+.obox #p-me h2,.obox .stats{display:none}
+.obox #p-me label[for=wallet]{margin-top:14px}
+.ofoot{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+#onote{font-size:13px;color:var(--mist);margin-bottom:10px}
+#onote:empty{display:none}
+.myrank.nudge{cursor:pointer;background:rgba(255,195,90,.16);border-color:rgba(255,195,90,.45)}
+#drawer{position:fixed;inset:0;z-index:40;background:rgba(5,3,2,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;justify-content:flex-end}
+#drawer[hidden]{display:none}
+.dpanel{width:min(420px,100%);height:100%;overflow-y:auto;background:#160d09;border-left:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:12px;box-shadow:-30px 0 60px -20px rgba(0,0,0,.7)}
+.dpanel .x{align-self:flex-end;height:36px;padding:0 14px;border-radius:999px;background:var(--glass2);border:1px solid var(--line);font-weight:700;font-size:13px}
+#coach{position:fixed;inset:0;z-index:50}
+#coach[hidden]{display:none}
+.spot{position:fixed;border:1.5px solid rgba(255,195,90,.8);border-radius:18px;box-shadow:0 0 0 9999px rgba(5,3,2,.7),0 0 30px rgba(255,140,60,.4);transition:all .25s;pointer-events:none}
+.tip{position:fixed;width:min(320px,calc(100% - 32px));background:#1b110c;border:1px solid rgba(255,195,90,.3);border-radius:18px;box-shadow:0 20px 50px -15px rgba(0,0,0,.8);padding:16px}
+.tipav{width:44px;height:44px;border-radius:12px;float:right;margin:0 0 6px 10px}
+.tip h3{font-size:16px;font-weight:800;margin-bottom:4px}
+.tip p{font-size:14px;color:var(--mist);margin-bottom:14px}
+.tip .row{margin:0;align-items:center}
+.tip small{color:var(--mist);font-size:12px;flex:1}
+.tip .btn{height:40px}
+.tip .skip{height:40px;padding:0 10px;font-weight:600;color:var(--mist)}
+</style>
+<div id="onboard" hidden><div class="obox" role="dialog" aria-modal="true" aria-labelledby="otitle">
+  <div class="ohead"><img src="mascot.png" alt=""><div><h2 id="otitle">Welcome to Wick</h2><p>No login needed. Make your Wicky, lock in your wallet and you're ready to play.</p></div></div>
+  <div id="oslot"></div>
+  <div class="ofoot"><p id="onote"></p><button class="btn ghost" id="oskip" type="button" style="width:100%">Play without payouts</button><p class="small" style="text-align:center;margin-top:8px">You can play, but you won't be paid until you add a wallet.</p></div>
+</div></div>
+<div id="drawer" hidden><div class="dpanel" role="dialog" aria-modal="true" aria-label="Panel"><button class="x" id="dclose" type="button">Close</button><div id="dslot"></div></div></div>
+<div id="coach" hidden><div class="spot" id="spot"></div><div class="tip" id="tip" role="dialog" aria-live="polite"><img class="tipav" src="mascot.png" alt=""><h3 id="ctitle"></h3><p id="ctext"></p><div class="row"><small id="cstep"></small><button class="skip" id="cskip" type="button">Skip</button><button class="btn" id="cnext" type="button">Next</button></div></div></div>
+
+<script>
+{
+  const qs = new URLSearchParams(location.search);
+  const SERVER = qs.get("server") || "wss://wick-game.barnabas100600.workers.dev/ws";
+  const SITE = "https://catchthewick.fun";
+  const X_URL = "https://x.com/catchthewickpf";
+  let CA = ""; // filled from the server once TOKEN_MINT is set, or paste it here
+
+  const cv = document.getElementById("cv"), cx = cv.getContext("2d");
+  const $ = id => document.getElementById(id);
+  const fmt = n => Math.round(n).toLocaleString("en-US");
+  const C = {ink:"#fff4ec", mist:"rgba(255,235,220,.5)", flame:"#ff7a2f", gold:"#ffc35a", win:"#5fe3a1", F:"'Plus Jakarta Sans', system-ui, sans-serif"};
+  const ROWH = 40; let PPS = 58, DT = 1.6, STEP = 0.03, LOCK = 0.6;
+  let W = 0, H = 0, nowX = 0;
+  const size = () => { const d = devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d,0,0,d,0,0); nowX = Math.round(W * (W < 600 ? 0.24 : 0.3)); PPS = W < 600 ? 44 : 58; };
+  const ro = new ResizeObserver(size); ro.observe(cv);
+  const fmtP = p => "$" + p.toFixed(STEP < 0.01 ? 3 : 2);
+
+  // ---- shared state (everything comes from the game server) ----
+  let skew = 0, connected = false, ws = null, retry = 0;
+  const DELAY = 0.35;                       // draw slightly behind live so the line moves smoothly
+  const tNow = () => (Date.now() + skew) / 1000;
+  let t = tNow();
+  const hist = [];                          // {t, p}
+  const orbs = new Map();                   // col -> rows
+  let bets = [];                            // my taps
+  const others = new Map();                 // "col:row" -> looks of other players who tapped it
+  let points = 1000, stake = 25, walletSet = false, onboarding = false, myPid = "", myCode = "";
+  let roundEnd = 0, top = [], online = 0, rank = 0, players = 0, pot = null, paidTotal = 0, payouts = [];
+  let camP = 0, cur = 0;
+  const rnd = n => { let x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+  const priceAt = tt => { if (!hist.length) return 0; if (tt <= hist[0].t) return hist[0].p; for (let i = hist.length - 1; i > 0; i--) if (hist[i - 1].t <= tt) { const a = hist[i - 1], b = hist[i]; if (tt >= b.t) return b.p; return a.p + (b.p - a.p) * (tt - a.t) / (b.t - a.t); } return hist[hist.length - 1].p; };
+  const multFor = (pmid, tmid) => {
+    const c = Math.max(0.3, (tmid - tNow()) / DT), r = Math.abs(pmid - priceAt(tNow() - DELAY + DELAY)) / STEP, sig = 1.15 * Math.sqrt(c) + 0.55;
+    const prob = Math.min(0.85, Math.exp(-(r * r) / (2 * sig * sig)) * 0.85 + 0.008);
+    const m = Math.min(250, Math.max(1.1, 0.9 / prob));
+    return m < 10 ? Math.round(m * 10) / 10 : Math.round(m);
+  };
+  // characters
+  const COLS = ["#fbf4ea","#ffcfdc","#c4efd4","#cadcff","#ffe39a","#dccdff","#ffbf96","#a6e9e2"];
+  const FACES = ["smile","cool","wink","wow","sleepy","grin","cat","love"];
+  const HATS = ["none","party","crown","cap","bow","beanie","halo","shades"];
+  const rndLook = () => ({col: Math.floor(Math.random() * COLS.length), face: Math.floor(Math.random() * FACES.length), hat: Math.floor(Math.random() * HATS.length)});
+  const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255; r = Math.round(r * k); g = Math.round(g * k); b = Math.round(b * k); return `rgb(${Math.min(255,r)},${Math.min(255,g)},${Math.min(255,b)})`; };
+  function drawWicky(c, x, y, s, L) {
+    const base = COLS[L.col], edge = shade(base, 0.55), lw = Math.max(1, 1.6 * s);
+    c.lineJoin = c.lineCap = "round";
+    // glow + flame
+    let g = c.createRadialGradient(x, y - 22 * s, 0, x, y - 22 * s, 22 * s); g.addColorStop(0, "rgba(255,150,60,.55)"); g.addColorStop(1, "rgba(255,150,60,0)");
+    c.fillStyle = g; c.beginPath(); c.arc(x, y - 22 * s, 22 * s, 0, 7); c.fill();
+    g = c.createLinearGradient(x, y - 36 * s, x, y - 12 * s); g.addColorStop(0, "#ffd36b"); g.addColorStop(1, "#ff5a2c");
+    c.fillStyle = g; c.beginPath(); c.moveTo(x, y - 36 * s); c.bezierCurveTo(x + 9 * s, y - 26 * s, x + 11 * s, y - 16 * s, x, y - 12 * s); c.bezierCurveTo(x - 11 * s, y - 16 * s, x - 9 * s, y - 26 * s, x, y - 36 * s); c.fill();
+    c.fillStyle = "rgba(255,248,220,.95)"; c.beginPath(); c.moveTo(x, y - 27 * s); c.bezierCurveTo(x + 4 * s, y - 21 * s, x + 4.5 * s, y - 16 * s, x, y - 14.5 * s); c.bezierCurveTo(x - 4.5 * s, y - 16 * s, x - 4 * s, y - 21 * s, x, y - 27 * s); c.fill();
+    // body: soft wax blob with drips and a little waving arm
+    const bw = 15 * s, top = y - 12 * s, bot = y + 15 * s;
+    c.beginPath();
+    c.moveTo(x - bw, bot - 4 * s);
+    c.bezierCurveTo(x - bw - 1 * s, top + 8 * s, x - bw + 2 * s, top, x, top);
+    c.bezierCurveTo(x + bw - 2 * s, top, x + bw + 1 * s, top + 8 * s, x + bw, bot - 4 * s);
+    c.quadraticCurveTo(x + bw, bot, x + bw - 4 * s, bot);
+    c.lineTo(x - bw + 4 * s, bot);
+    c.quadraticCurveTo(x - bw, bot, x - bw, bot - 4 * s);
+    c.closePath();
+    g = c.createLinearGradient(x - bw, top, x + bw, bot); g.addColorStop(0, shade(base, 1.08)); g.addColorStop(1, shade(base, 0.84));
+    c.fillStyle = g; c.fill(); c.lineWidth = lw; c.strokeStyle = edge; c.stroke();
+    // drip line across the top
+    c.strokeStyle = shade(base, 0.7); c.lineWidth = Math.max(.8, 1.2 * s); c.beginPath();
+    c.moveTo(x - bw + 1 * s, top + 7 * s);
+    c.bezierCurveTo(x - 10 * s, top + 13 * s, x - 7 * s, top + 4 * s, x - 3 * s, top + 8 * s);
+    c.bezierCurveTo(x, top + 12 * s, x + 3 * s, top + 3 * s, x + 7 * s, top + 7 * s);
+    c.bezierCurveTo(x + 10 * s, top + 11 * s, x + 12 * s, top + 5 * s, x + bw - 1 * s, top + 7 * s);
+    c.stroke();
+    // waving arm
+    c.fillStyle = shade(base, 1.02); c.strokeStyle = edge; c.lineWidth = lw;
+    c.beginPath(); c.ellipse(x + bw + 3 * s, y - 1 * s, 3.4 * s, 5 * s, 0.5, 0, 7); c.fill(); c.stroke();
+    // shine
+    c.fillStyle = "rgba(255,255,255,.5)"; c.beginPath(); c.ellipse(x - bw + 5 * s, top + 6 * s, 3.5 * s, 2 * s, -0.6, 0, 7); c.fill();
+    // face
+    const ink = "#2a1a12", f = FACES[L.face], ex = 5 * s, ey = y - 0.5 * s;
+    c.fillStyle = ink; c.strokeStyle = ink; c.lineWidth = Math.max(1, 1.6 * s);
+    const dot = dx => { c.beginPath(); c.arc(x + dx, ey, 2.3 * s, 0, 7); c.fill(); c.fillStyle = "#fff"; c.beginPath(); c.arc(x + dx + .8 * s, ey - .8 * s, .8 * s, 0, 7); c.fill(); c.fillStyle = ink; };
+    if (f === "sleepy") { c.beginPath(); c.arc(x - ex, ey - 1 * s, 2.4 * s, 0.2, Math.PI - 0.2); c.moveTo(x + ex + 2.4 * s, ey - 1 * s); c.arc(x + ex, ey - 1 * s, 2.4 * s, 0.2, Math.PI - 0.2); c.stroke(); }
+    else if (f === "wink") { dot(-ex); c.beginPath(); c.arc(x + ex, ey + 1 * s, 2.4 * s, Math.PI + .2, -0.2); c.stroke(); }
+    else if (f === "cat") { c.beginPath(); c.moveTo(x - ex - 2.5 * s, ey + 1 * s); c.lineTo(x - ex, ey - 1.5 * s); c.lineTo(x - ex + 2.5 * s, ey + 1 * s); c.moveTo(x + ex - 2.5 * s, ey + 1 * s); c.lineTo(x + ex, ey - 1.5 * s); c.lineTo(x + ex + 2.5 * s, ey + 1 * s); c.stroke(); }
+    else if (f === "love") { c.fillStyle = "#ff4d7a"; for (const d of [-ex, ex]) { c.beginPath(); c.arc(x + d - 1.2 * s, ey - .8 * s, 1.5 * s, 0, 7); c.arc(x + d + 1.2 * s, ey - .8 * s, 1.5 * s, 0, 7); c.moveTo(x + d - 2.6 * s, ey - .3 * s); c.lineTo(x + d, ey + 2.6 * s); c.lineTo(x + d + 2.6 * s, ey - .3 * s); c.fill(); } c.fillStyle = ink; }
+    else if (f !== "cool") { dot(-ex); dot(ex); }
+    if (f === "cool" || HATS[L.hat] === "shades") { c.fillStyle = "#1b1210"; c.beginPath(); c.roundRect ? c.roundRect(x - 10.5 * s, ey - 2.8 * s, 9 * s, 5.4 * s, 2 * s) : c.rect(x - 10.5 * s, ey - 2.8 * s, 9 * s, 5.4 * s); c.roundRect ? c.roundRect(x + 1.5 * s, ey - 2.8 * s, 9 * s, 5.4 * s, 2 * s) : c.rect(x + 1.5 * s, ey - 2.8 * s, 9 * s, 5.4 * s); c.rect(x - 2 * s, ey - 1.6 * s, 4 * s, 1.4 * s); c.fill(); c.fillStyle = "rgba(255,255,255,.35)"; c.fillRect(x - 9 * s, ey - 2 * s, 3 * s, 1.2 * s); c.fillRect(x + 3 * s, ey - 2 * s, 3 * s, 1.2 * s); c.fillStyle = ink; }
+    c.beginPath();
+    if (f === "wow") { c.ellipse(x, y + 5.5 * s, 2.2 * s, 2.8 * s, 0, 0, 7); c.fill(); }
+    else if (f === "grin") { c.moveTo(x - 4.5 * s, y + 3.5 * s); c.arc(x, y + 3.5 * s, 4.5 * s, 0, Math.PI); c.closePath(); c.fill(); }
+    else if (f === "cool") { c.moveTo(x - 2.5 * s, y + 5 * s); c.quadraticCurveTo(x + 2 * s, y + 7 * s, x + 4.5 * s, y + 4 * s); c.stroke(); }
+    else { c.arc(x, y + 3.6 * s, 3.4 * s, 0.25, Math.PI - 0.25); c.stroke(); }
+    c.fillStyle = "rgba(255,120,110,.45)"; c.beginPath(); c.ellipse(x - 9 * s, y + 4.5 * s, 2.6 * s, 1.6 * s, 0, 0, 7); c.ellipse(x + 9 * s, y + 4.5 * s, 2.6 * s, 1.6 * s, 0, 0, 7); c.fill();
+    // hat on the left corner, flame stays visible
+    const hName = HATS[L.hat]; c.lineWidth = lw * .8; c.strokeStyle = "rgba(0,0,0,.35)";
+    c.save(); c.translate(x - 8.5 * s, y - 12 * s); c.rotate(-0.35);
+    const fillG = (a1, a2, y0, y1) => { const gg = c.createLinearGradient(0, y0, 0, y1); gg.addColorStop(0, a1); gg.addColorStop(1, a2); return gg; };
+    if (hName === "party") { c.fillStyle = fillG("#7aa8ff", "#3d63e0", -15 * s, 0); c.beginPath(); c.moveTo(-6 * s, 0); c.lineTo(0, -15 * s); c.lineTo(6 * s, 0); c.closePath(); c.fill(); c.stroke(); c.fillStyle = "#ffd36b"; c.beginPath(); c.arc(0, -15 * s, 2.5 * s, 0, 7); c.fill(); }
+    else if (hName === "crown") { c.fillStyle = fillG("#ffe08a", "#f5a623", -10 * s, 0); c.beginPath(); c.moveTo(-7 * s, 0); c.lineTo(-7 * s, -9 * s); c.lineTo(-3.5 * s, -5 * s); c.lineTo(0, -10 * s); c.lineTo(3.5 * s, -5 * s); c.lineTo(7 * s, -9 * s); c.lineTo(7 * s, 0); c.closePath(); c.fill(); c.stroke(); }
+    else if (hName === "cap") { c.fillStyle = fillG("#ff7a7a", "#e03a3a", -7 * s, 0); c.beginPath(); c.arc(0, 0, 7 * s, Math.PI, 0); c.closePath(); c.fill(); c.stroke(); c.fillStyle = "#c22d2d"; c.fillRect(-11 * s, -1.2 * s, 10 * s, 2.4 * s); }
+    else if (hName === "bow") { c.fillStyle = fillG("#ff9cc4", "#ff5c9a", -8 * s, 2 * s); c.beginPath(); c.moveTo(0, -3 * s); c.lineTo(-7 * s, -8 * s); c.lineTo(-7 * s, 2 * s); c.closePath(); c.moveTo(0, -3 * s); c.lineTo(7 * s, -8 * s); c.lineTo(7 * s, 2 * s); c.closePath(); c.fill(); c.beginPath(); c.arc(0, -3 * s, 2 * s, 0, 7); c.fill(); }
+    else if (hName === "beanie") { c.fillStyle = fillG("#6fe0a8", "#23a86a", -7 * s, 0); c.beginPath(); c.arc(0, 0, 7 * s, Math.PI, 0); c.closePath(); c.fill(); c.stroke(); c.fillStyle = "#fff"; c.beginPath(); c.arc(0, -8 * s, 2.6 * s, 0, 7); c.fill(); }
+    else if (hName === "halo") { c.restore(); c.save(); c.strokeStyle = "#ffd36b"; c.lineWidth = Math.max(1.5, 2.4 * s); c.beginPath(); c.ellipse(x, y - 40 * s, 9 * s, 2.8 * s, 0, 0, 7); c.stroke(); }
+    c.restore();
+  }
+  const avCache = new Map();
+  const avatar = L => {
+    const k = L.col + "-" + L.face + "-" + L.hat; if (avCache.has(k)) return avCache.get(k);
+    const oc = document.createElement("canvas"); oc.width = 96; oc.height = 112; const c = oc.getContext("2d");
+    drawWicky(c, 50, 78, 2, L); const u = oc.toDataURL(); avCache.set(k, u); return u;
+  };
+  let me = rndLook();
+  try { const sv = JSON.parse(localStorage.getItem("wick_look") || "null"); if (sv && COLS[sv.col] && FACES[sv.face] && HATS[sv.hat]) me = sv; } catch (e) {}
+
+  const stats = {taps: 0, hits: 0, best: 0};
+  try { const sv = JSON.parse(localStorage.getItem("wick_stats") || "null"); if (sv) Object.assign(stats, sv); } catch (e) {}
+  const saveStats = () => { try { localStorage.setItem("wick_stats", JSON.stringify(stats)); } catch (e) {} };
+
+  document.querySelectorAll(".stake").forEach(b => b.addEventListener("click", () => { stake = +b.dataset.v; document.querySelectorAll(".stake").forEach(x => x.setAttribute("aria-pressed", x === b)); }));
+  const toastEl = $("toast"); let tt;
+  const toast = m => { toastEl.textContent = m; toastEl.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove("on"), 2400); };
+
+  const send = obj => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); };
+  const orbsFor = col => orbs.get(col) || [];
+  const geo = () => ({ yOf: p => H * 0.46 - (p - camP) / STEP * ROWH, xOf: s => nowX + (s - t) * PPS, colW: DT * PPS });
+  const orbR = () => Math.min(DT * PPS, ROWH) / 2 - 2;
+
+  cv.addEventListener("pointerdown", e => {
+    if (onboarding) return;
+    if (!connected) { toast("Connecting to the game..."); return; }
+    const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, g = geo(), R = orbR() + 6, LADW = W < 600 ? 52 : 64;
+    const c0 = Math.floor(t / DT), c1 = Math.ceil((t + (W - nowX) / PPS) / DT);
+    for (let col = c0; col <= c1; col++) {
+      const t0 = col * DT; if (t0 < tNow() + LOCK) continue;
+      const x = g.xOf(t0) + g.colW / 2; if (x > W - LADW - orbR() || Math.abs(px - x) > R) continue;
+      for (const row of orbsFor(col)) {
+        const y = g.yOf(row * STEP + STEP / 2);
+        if (Math.hypot(px - x, py - y) > R) continue;
+        if (bets.some(b => b.col === col && b.row === row)) return;
+        if (points < stake) { toast("Out of points. You get 1,000 again next round"); return; }
+        bets.push({id: null, col, row, t0, t1: t0 + DT, p0: row * STEP, p1: (row + 1) * STEP, m: multFor(row * STEP + STEP / 2, t0 + DT / 2), stake, state: "open"});
+        send({t: "tap", col, row, stake});
+        return;
+      }
+    }
+  });
+
+  // ambience
+  const motes = Array.from({length: 26}, (_, i) => ({x: rnd(i + 1), y: rnd(i + 31), r: 0.6 + rnd(i + 7) * 1.8, v: 4 + rnd(i + 13) * 10, a: 0.15 + rnd(i + 19) * 0.35}));
+  const linePath = (pts, xOf, yOf) => {
+    cx.beginPath();
+    for (let i = 0; i < pts.length; i++) {
+      const x = xOf(pts[i].t), y = yOf(pts[i].p);
+      if (!i) { cx.moveTo(x, y); continue; }
+      const px = xOf(pts[i - 1].t), py = yOf(pts[i - 1].p);
+      cx.quadraticCurveTo(px, py, (px + x) / 2, (py + y) / 2);
+    }
+  };
+  let pulse = 0;
+
+  const draw = () => {
+    camP += (cur - camP) * 0.06; pulse += 0.06;
+    const {yOf, xOf, colW} = geo(), R = orbR(), LAD = W < 600 ? 52 : 64;
+    // background
+    let g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#1d120d"); g.addColorStop(1, "#110a07");
+    cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    const hy0 = yOf(cur);
+    g = cx.createRadialGradient(nowX, hy0, 0, nowX, hy0, Math.max(W, H) * 0.55); g.addColorStop(0, "rgba(255,120,45,.16)"); g.addColorStop(1, "rgba(255,120,45,0)");
+    cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    for (const p of motes) {
+      const y = ((p.y * H - t * p.v) % H + H) % H, x = p.x * W + Math.sin(t * 0.4 + p.y * 9) * 12;
+      cx.fillStyle = `rgba(255,190,120,${p.a})`; cx.beginPath(); cx.arc(x, y, p.r, 0, 7); cx.fill();
+    }
+    // price rows
+    const rowsN = Math.ceil(H / ROWH) + 2, topRow = Math.floor((camP + (H * 0.46) / ROWH * STEP) / STEP);
+    cx.font = "500 11px " + C.F; cx.textAlign = "right"; cx.textBaseline = "middle";
+    for (let k = 0; k < rowsN; k += 2) {
+      const p = (topRow - k) * STEP, y = Math.round(yOf(p)) + .5;
+      cx.strokeStyle = "rgba(255,225,200,.05)"; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(0, y); cx.lineTo(W - LAD, y); cx.stroke();
+      cx.fillStyle = C.mist; cx.fillText(fmtP(p), W - 10, y);
+    }
+    // "now" line
+    cx.strokeStyle = "rgba(255,225,200,.08)"; cx.setLineDash([2, 6]); cx.beginPath(); cx.moveTo(nowX, 0); cx.lineTo(nowX, H); cx.stroke(); cx.setLineDash([]);
+    // orbs
+    cx.textAlign = "center"; cx.textBaseline = "middle";
+    const c0 = Math.floor(t / DT), c1 = Math.ceil((t + (W - nowX) / PPS) / DT);
+    for (let col = c0 - 1; col <= c1; col++) {
+      const t0 = col * DT; if (t > t0 + DT) continue;
+      const locked = t0 < tNow() + LOCK, x = xOf(t0) + colW / 2; if (x > W - LAD - R) continue;
+      for (const row of orbsFor(col)) {
+        const y = yOf(row * STEP + STEP / 2); if (y < -R || y > H + R) continue;
+        const bet = bets.find(b => b.col === col && b.row === row);
+        if (bet && bet.state !== "open") continue;
+        const m = bet ? bet.m : multFor(row * STEP + STEP / 2, t0 + DT / 2);
+        cx.globalAlpha = locked && !bet ? 0.3 : 1;
+        if (bet) {
+          const rr2 = R + 5 + Math.sin(pulse * 2) * 2;
+          cx.strokeStyle = "rgba(255,150,70,.45)"; cx.lineWidth = 2; cx.beginPath(); cx.arc(x, y, rr2, 0, 7); cx.stroke();
+          g = cx.createLinearGradient(x - R, y - R, x + R, y + R); g.addColorStop(0, "#ffb347"); g.addColorStop(1, "#ff5a3c");
+          cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, R, 0, 7); cx.fill();
+          cx.fillStyle = "#2a1205";
+        } else if (m >= 50) {
+          cx.shadowColor = "rgba(255,170,60,.8)"; cx.shadowBlur = 16;
+          g = cx.createLinearGradient(x - R, y - R, x + R, y + R); g.addColorStop(0, "#ffe29a"); g.addColorStop(1, "#ff9a3d");
+          cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, R, 0, 7); cx.fill(); cx.shadowBlur = 0;
+          cx.fillStyle = "#2a1205";
+        } else {
+          g = cx.createRadialGradient(x - R * .4, y - R * .5, 1, x, y, R);
+          g.addColorStop(0, m < 2 ? "rgba(255,236,220,.26)" : "rgba(255,236,220,.16)"); g.addColorStop(1, "rgba(255,236,220,.04)");
+          cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, R, 0, 7); cx.fill();
+          cx.strokeStyle = "rgba(255,225,200,.22)"; cx.lineWidth = 1.2; cx.stroke();
+          cx.fillStyle = "rgba(255,244,236,.92)";
+        }
+        cx.font = "700 " + (R < 15 ? 10 : 12) + "px " + C.F;
+        cx.fillText(m + "x", x, y + .5);
+        const who = others.get(col + ":" + row);
+        if (who) who.forEach((L, i) => drawWicky(cx, x + R * 0.85 - i * 11, y + R * 0.95, 0.4, L));
+        cx.globalAlpha = 1;
+      }
+    }
+    // results
+    for (const b of bets) {
+      if (b.state === "open" || t - b.at > 1.6) continue;
+      const k = (t - b.at) / 1.6, x = xOf(b.t0) + colW / 2, y = yOf(b.p0 + STEP / 2);
+      cx.globalAlpha = 1 - k;
+      if (b.state === "won") {
+        cx.strokeStyle = C.gold; cx.lineWidth = 2.5; cx.beginPath(); cx.arc(x, y, R + k * 34, 0, 7); cx.stroke();
+        for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.3, d = R + k * 40; cx.fillStyle = i % 2 ? C.gold : C.flame; cx.beginPath(); cx.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, 2.4 * (1 - k) + .5, 0, 7); cx.fill(); }
+        cx.fillStyle = C.win; cx.font = "800 16px " + C.F; cx.fillText("+" + fmt(b.stake * b.m), x, y - 22 - k * 28);
+      } else { cx.fillStyle = "rgba(255,230,215,.45)"; cx.font = "600 12px " + C.F; cx.fillText("miss", x, y - k * 14); }
+      cx.globalAlpha = 1;
+    }
+    // price as candlesticks (wicks and all)
+    const CP = 1, buckets = new Map();
+    for (const h of hist) {
+      if (h.t > t) break;
+      const k = Math.floor(h.t / CP), c = buckets.get(k);
+      if (!c) buckets.set(k, {o: h.p, h: h.p, l: h.p, c: h.p});
+      else { c.h = Math.max(c.h, h.p); c.l = Math.min(c.l, h.p); c.c = h.p; }
+    }
+    const cw = Math.max(6, CP * PPS * 0.58);
+    for (const [k, c] of buckets) {
+      const xc = Math.min(xOf((k + 0.5) * CP), nowX - cw / 2 - 2); if (xc < -cw) continue;
+      const up = c.c >= c.o, col = up ? "#ffc35a" : "#ff5d6c";
+      cx.strokeStyle = col; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(xc, yOf(c.h)); cx.lineTo(xc, yOf(c.l)); cx.stroke();
+      const y1 = yOf(Math.max(c.o, c.c)), y2 = yOf(Math.min(c.o, c.c)), bh = Math.max(2, y2 - y1);
+      g = cx.createLinearGradient(0, y1, 0, y1 + bh); g.addColorStop(0, up ? "#ffd98a" : "#ff8a94"); g.addColorStop(1, col);
+      cx.fillStyle = g; rr(xc - cw / 2, y1, cw, bh, Math.min(3, cw / 3)); cx.fill();
+    }
+    // live price marker
+    cx.setLineDash([3, 5]); cx.strokeStyle = "rgba(255,170,90,.45)"; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(nowX + 18, hy0); cx.lineTo(W - LAD, hy0); cx.stroke(); cx.setLineDash([]);
+    g = cx.createLinearGradient(W - LAD, 0, W, 0); g.addColorStop(0, "#ffb347"); g.addColorStop(1, "#ff6a3d");
+    cx.fillStyle = g; rr(W - LAD + 2, hy0 - 12, LAD - 6, 24, 12); cx.fill();
+    cx.fillStyle = "#2a1205"; cx.font = "800 12px " + C.F; cx.textAlign = "center"; cx.fillText(fmtP(cur), W - LAD / 2 - 1, hy0 + .5);
+    // Wicky
+    drawWicky(cx, nowX, hy0 + Math.sin(t * 6) * 1.5, 1.15, me);
+  };
+  function rr(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
+
+
+  const render = () => {
+    $("pts").textContent = fmt(points);
+    $("price").textContent = cur ? fmtP(cur) : "...";
+    $("online").textContent = online;
+    $("stTaps").textContent = stats.taps; $("stHits").textContent = stats.hits; $("stBest").textContent = stats.best ? stats.best + "x" : "-";
+    const share = ["35%","25%","18%","12%","10%"];
+    $("board").innerHTML = top.length ? top.map((x, i) => `<li class="${i + 1 === rank ? "me" : "paid"}"><b>${i + 1}</b><span><img alt="" src="${avatar(x.look)}">${esc(x.name)}</span><em>${fmt(x.points)}<i>${share[i]}</i></em></li>`).join("")
+      : `<li class="empty">No taps yet this round. Be first.</li>`;
+    const mr = $("myrank"), nudge = rank && rank <= 5 && !walletSet;
+    mr.classList.toggle("nudge", !!nudge);
+    mr.textContent = !rank ? "Tap an orb to get on the board." : nudge ? "You're in the top 5! Tap here to add your wallet so you get paid." : rank <= 5 ? `You're ${rank === 1 ? "1st" : rank === 2 ? "2nd" : rank === 3 ? "3rd" : rank + "th"} with ${fmt(points)} points.` : `You're ${rank}th of ${players} with ${fmt(points)} points. Get into the top 5 to get paid.`;
+    $("faces").innerHTML = top.slice(0, 3).map(x => `<img alt="" src="${avatar(x.look)}">`).join("");
+    if (pot) { $("pot").textContent = (pot.lamports / 1e9).toFixed(3) + " SOL"; $("potnote").textContent = pot.test ? "Test mode: payouts are simulated until launch." : "Every payout links to its transaction so anyone can check."; }
+    $("paid").textContent = (paidTotal / 1e9).toFixed(2) + " SOL";
+    $("conn").hidden = connected;
+  };
+  const renderPayouts = () => {
+    const rows = [];
+    for (const r of payouts.slice().reverse().slice(0, 4)) for (const w of r.winners) rows.push({r, w});
+    $("paylist").innerHTML = rows.slice(0, 8).map(({r, w}) => `<li><span>#${w.place} ${esc(w.name)}</span><span>${(w.lamports / 1e9).toFixed(3)} SOL</span>${w.sig ? `<a href="https://solscan.io/tx/${esc(w.sig)}" target="_blank" rel="noopener">view</a>` : `<em>${esc(w.status)}</em>`}</li>`).join("") || `<li class="empty">No payouts yet.</li>`;
+  };
+
+  const clock = () => {
+    if (!roundEnd) return;
+    const s = Math.max(0, Math.ceil((roundEnd - Date.now() - skew) / 1000));
+    $("timer").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  };
+
+  // wallet (address only, no connect)
+  const w = $("wallet"), lock = $("lock"), unlock = $("unlock"), msg = $("wmsg");
+  const valid = a => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a);
+  const setLocked = on => { walletSet = on; w.readOnly = on; lock.hidden = on; unlock.hidden = !on; msg.textContent = on ? "Locked in. Your payouts go to this address. Typed it wrong? Tap Change any time from the Wicky button." : "Just paste the address you want paid to. No connecting your wallet, no signing, nothing to approve."; };
+  let onWalletOk = () => {};
+  lock.addEventListener("click", () => {
+    const a = w.value.trim();
+    if (!valid(a)) { msg.textContent = "That doesn't look like a Solana address. Check it and try again."; return; }
+    if (!connected) { msg.textContent = "Connecting to the game, try again in a second."; return; }
+    send({t: "wallet", addr: a});
+  });
+  unlock.addEventListener("click", () => { setLocked(false); w.focus(); });
+
+  // word filter for chat and usernames
+  const BANNED = [/\bru+g+(s|ged|ging|pull)?\b/i, /\bsc[a@]m+(s|mer|my)?\b/i, /\bhoney ?pot\b/i, /\bjeet/i, /\bdump(ing|ed)?\b/i, /\bdev (sold|dumped)\b/i,
+    /n+[i1!|]+[gq]+[e3a@]*r*/i, /\bf+[a@4]+g+/i, /\bretard/i, /\bk[i1]ke/i, /\bch[i1]nk/i, /\bsp[i1]c\b/i, /\btr[a@]nn/i, /\bc[u*]nt/i];
+  const blocked = txt => BANNED.some(r => r.test(txt.replace(/[\s._-]+/g, " ")));
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+
+  // username
+  const un = $("uname");
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  try { un.value = localStorage.getItem("wick_name") || ""; } catch (e) {}
+  if (!un.value) un.value = pick(["brave","tiny","lucky","zippy","sunny","cosy"]) + " " + pick(["wax","ember","spark","flame","wick"]);
+  const sendName = () => { const n = un.value.trim(); if (!n || blocked(n)) { msg.textContent = "That name isn't allowed. Pick another."; return; } try { localStorage.setItem("wick_name", n); } catch (e) {} send({t: "profile", name: n}); };
+  un.addEventListener("change", sendName);
+
+  // invite link
+  $("copyref").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("reflink").value); $("copyref").textContent = "Copied"; } catch (e) { $("reflink").select(); } setTimeout(() => $("copyref").textContent = "Copy", 1500); });
+
+  // chat
+  const msgs = $("msgs");
+  const addMsg = (who, txt, look) => { const li = document.createElement("li"); const im = document.createElement("img"); im.alt = ""; im.src = avatar(look); const b = document.createElement("b"); b.textContent = who; const sp = document.createElement("span"); sp.append(b, document.createTextNode(txt)); li.append(im, sp); msgs.append(li); while (msgs.children.length > 60) msgs.firstChild.remove(); msgs.scrollTop = msgs.scrollHeight; };
+  $("chatf").addEventListener("submit", e => {
+    e.preventDefault(); const v = $("chatin").value.trim(); if (!v) return;
+    if (blocked(v)) { $("chatnote").textContent = "That message has a banned word, so it wasn't sent."; return; }
+    $("chatnote").textContent = "Be nice. Messages with banned words don't send.";
+    send({t: "chat", text: v}); $("chatin").value = "";
+  });
+
+  // profile editor
+  const mecv = $("mecv"), mc = mecv.getContext("2d"); let tabK = "col";
+  const LISTS = {col: COLS, face: FACES, hat: HATS};
+  const drawMe = () => {
+    mc.clearRect(0, 0, 240, 260); drawWicky(mc, 120, 172, 4, me);
+    $("meav").src = avatar(me);
+    $("opts").innerHTML = LISTS[tabK].map((_, i) => `<button class="opt" type="button" data-i="${i}" aria-pressed="${me[tabK] === i}" aria-label="${tabK} ${i + 1}"><img alt="" src="${avatar({...me, [tabK]: i})}"></button>`).join("");
+    try { localStorage.setItem("wick_look", JSON.stringify(me)); } catch (e) {}
+    send({t: "profile", look: me});
+    render();
+  };
+  $("opts").addEventListener("click", e => { const b = e.target.closest(".opt"); if (!b) return; me = {...me, [tabK]: +b.dataset.i}; drawMe(); });
+  document.querySelectorAll(".tab").forEach(tb => tb.addEventListener("click", () => { tabK = tb.dataset.k; document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === tb)); drawMe(); }));
+  $("shuffle").addEventListener("click", () => { me = rndLook(); drawMe(); });
+
+
+  // CA + X
+  $("cachip").addEventListener("click", async () => { if (!CA) { toast("CA drops at launch"); return; } try { await navigator.clipboard.writeText(CA); toast("CA copied"); } catch (e) { toast(CA); } });
+  const setCA = v => { CA = v || CA; if (CA) $("catext").textContent = CA.slice(0, 4) + "..." + CA.slice(-4); };
+  setCA("");
+
+  // ---- connection ----
+  let pid = ""; try { pid = localStorage.getItem("wick_pid") || ""; } catch (e) {}
+  const ref = qs.get("r") || "";
+  const connect = () => {
+    try { ws = new WebSocket(SERVER); } catch (e) { setTimeout(connect, 2000); return; }
+    ws.onopen = () => { retry = 0; send({t: "hello", pid, ref}); };
+    ws.onclose = () => { connected = false; render(); setTimeout(connect, Math.min(8000, 800 * 2 ** retry++)); };
+    ws.onerror = () => {};
+    ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } handle(m); };
+  };
+  const handle = m => {
+    switch (m.t) {
+      case "init": {
+        skew = m.now - Date.now(); DT = m.dt / 1000; LOCK = m.lock / 1000; STEP = m.step;
+        pid = m.pid; myCode = m.code; try { localStorage.setItem("wick_pid", pid); } catch (e) {}
+        $("reflink").value = SITE.replace("https://", "") + "/?r=" + myCode;
+        hist.length = 0; for (const [tt, p] of m.hist) hist.push({t: tt / 1000, p});
+        orbs.clear(); for (const o of m.orbs) orbs.set(o.col, o.rows);
+        bets = m.bets.map(b => ({id: b.id, col: b.col, row: b.row, t0: b.col * DT, t1: (b.col + 1) * DT, p0: b.row * STEP, p1: (b.row + 1) * STEP, m: b.m, stake: b.stake, state: "open"}));
+        points = m.points; roundEnd = m.roundEnd; top = m.top; online = m.online; pot = m.pot; paidTotal = m.paidTotal; payouts = m.payouts || [];
+        if (m.mint) setCA(m.mint);
+        msgs.innerHTML = ""; for (const c of m.chat) addMsg(c.name, c.text, c.look);
+        if (m.wallet) { w.value = m.wallet; setLocked(true); } else if (walletSet) setLocked(false);
+        connected = true;
+        if (hist.length) camP = hist[hist.length - 1].p;
+        sendName(); send({t: "profile", look: me});
+        renderPayouts(); render(); break;
+      }
+      case "tick": for (const [tt, p] of m.h) { const x = tt / 1000; if (!hist.length || x > hist[hist.length - 1].t) hist.push({t: x, p}); } while (hist.length && hist[0].t < tNow() - 40) hist.shift(); break;
+      case "orbs": orbs.set(m.col, m.rows); break;
+      case "step": STEP = m.step; orbs.clear(); break;
+      case "tapOk": { const b = bets.find(b => !b.id && b.col === m.col && b.row === m.row); if (b) { b.id = m.id; b.m = m.m; } points = m.points; stats.taps++; saveStats(); break; }
+      case "tapErr": { bets = bets.filter(b => !(b.id === null && b.col === m.col && b.row === m.row)); toast(m.reason); break; }
+      case "result": {
+        const b = bets.find(b => b.id === m.id); points = m.points;
+        if (b) { b.state = m.won ? "won" : "lost"; b.at = t; if (m.won) b.stake = m.win / b.m; }
+        if (m.won) { stats.hits++; stats.best = Math.max(stats.best, m.m); saveStats(); toast(m.m >= 50 ? `Wick bounty! ${m.m}x` : `Caught ${m.m}x  +${fmt(m.win)}`); }
+        bets = bets.filter(b => b.state === "open" || t - b.at < 2); break;
+      }
+      case "other": if (m.pid !== pid) { const k = m.col + ":" + m.row, arr = others.get(k) || []; if (arr.length < 3) arr.push(m.look); others.set(k, arr); if (others.size > 150) others.delete(others.keys().next().value); } break;
+      case "board": top = m.top; online = m.online; rank = m.rank; players = m.players; pot = m.pot; break;
+      case "chat": addMsg(m.msg.name, m.msg.text, m.msg.look); break;
+      case "chatErr": $("chatnote").textContent = m.reason; break;
+      case "wallet": if (m.ok && m.addr) { setLocked(true); onWalletOk(); } else if (m.ok) setLocked(false); else msg.textContent = m.reason; break;
+      case "profile": break;
+      case "bonus": points = m.points; toast(`+${m.amount} bonus points: ${m.from} joined from your link`); break;
+      case "round": points = m.points; roundEnd = m.roundEnd; STEP = m.step; bets = []; orbs.clear(); toast("New round! Everyone's back to 1,000 points"); break;
+      case "payout": payouts.push(m.record); paidTotal = m.paidTotal; renderPayouts(); { const w0 = m.record.winners[0]; if (w0) toast(m.record.test ? `Round over. ${w0.name} won (test mode)` : `Round paid! ${w0.name} won ${(w0.lamports / 1e9).toFixed(3)} SOL`); } break;
+    }
+  };
+
+  document.querySelector(".slot-earn").append($("p-earn"));
+  document.querySelector(".slot-invite").append($("p-invite"));
+
+  // drawer: shows a panel without scrolling the page
+  const drawer = $("drawer"), slot = $("dslot"); let moved = null, home = null;
+  const closeDrawer = () => { if (moved) { home.parent.insertBefore(moved, home.next); moved = null; } drawer.hidden = true; };
+  document.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => {
+    closeDrawer(); const el = $(b.dataset.open); home = {parent: el.parentNode, next: el.nextSibling};
+    slot.append(el); moved = el; drawer.hidden = false; $("dclose").focus();
+  }));
+  $("dclose").addEventListener("click", closeDrawer);
+  drawer.addEventListener("click", e => { if (e.target === drawer) closeDrawer(); });
+  addEventListener("keydown", e => { if (e.key === "Escape") { closeDrawer(); endCoach(); } });
+
+  // first-visit walkthrough
+  const STEPS = [
+    ["cv", "Tap the orbs", "Wicky rides the live SOL price. Tap orbs ahead of him and pick how many points each tap costs below. If he flies through one, your points multiply."],
+    ["paychip", "Free points, paid every 15 minutes", "Everyone gets 1,000 free points each round. When the timer hits zero, the top 5 split half of the creator fees."],
+    ["p-board", "Top 5", "Finish the round in the top 5 to get paid. Hold some $WICK to qualify. You can chat with other players below."],
+    ["nav-me", "Your Wicky", "Change your look, name or wallet any time here. No wallet connect, nothing to sign."],
+    ["nav-earn", "Earn and invite", "See exactly how payouts work, and share your link for 100 bonus points a round per friend."]
+  ];
+  const coach = $("coach"), spot = $("spot"), tip = $("tip"); let step = -1;
+  const place = () => {
+    if (step < 0) return;
+    let el = $(STEPS[step][0]); if (el.id === "pts") el = el.parentNode;
+    const r = el.getBoundingClientRect(), pad = 6;
+    Object.assign(spot.style, {left: r.left - pad + "px", top: r.top - pad + "px", width: r.width + pad * 2 + "px", height: r.height + pad * 2 + "px"});
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    let top = r.bottom + 14; if (top + th > innerHeight - 10) top = Math.max(10, r.top - th - 14);
+    if (r.height > innerHeight * 0.55) top = Math.min(innerHeight - th - 16, r.top + 20);
+    const left = Math.min(innerWidth - tw - 16, Math.max(16, r.left));
+    Object.assign(tip.style, {top: top + "px", left: left + "px"});
+  };
+  const show = i => {
+    step = i; const [id, h, p] = STEPS[i]; let el = $(id); if (id === "pts") el = el.parentNode;
+    $("ctitle").textContent = h; $("ctext").textContent = p; $("cstep").textContent = `${i + 1} of ${STEPS.length}`;
+    $("cnext").textContent = i === STEPS.length - 1 ? "Let's play" : "Next";
+    el.scrollIntoView({block: "center", behavior: "instant"});
+    coach.hidden = false; requestAnimationFrame(place); $("cnext").focus();
+  };
+  function endCoach() { if (step < 0) return; step = -1; coach.hidden = true; try { localStorage.setItem("wick_seen", "1"); } catch (e) {} scrollTo({top: 0}); }
+  $("cnext").addEventListener("click", () => step < STEPS.length - 1 ? show(step + 1) : endCoach());
+  $("cskip").addEventListener("click", endCoach);
+  $("helpb").addEventListener("click", () => { closeDrawer(); show(0); });
+  addEventListener("resize", place); addEventListener("scroll", place, {passive: true});
+  let seen = false; try { seen = localStorage.getItem("wick_seen") === "1"; } catch (e) {}
+
+  // first visit: make your Wicky (and add a wallet) before playing
+  const ob = $("onboard"), meP = $("p-me"); let meHome = null;
+  const openOnboard = () => { closeDrawer(); onboarding = true; lock.textContent = "Lock It In & Play"; meHome = {parent: meP.parentNode, next: meP.nextSibling}; $("oslot").append(meP); ob.hidden = false; $("uname").focus(); };
+  const finishOnboard = () => {
+    meHome.parent.insertBefore(meP, meHome.next); ob.hidden = true; onboarding = false; lock.textContent = "Lock it in";
+    try { localStorage.setItem("wick_onboarded", "1"); } catch (e) {}
+    if (!seen) setTimeout(() => show(0), 300);
+  };
+  const lockOnboard = () => {
+    if (ob.hidden || !walletSet) return;
+    if (!un.value.trim()) { un.value = pick(["brave","tiny","lucky","zippy","sunny","cosy"]) + " " + pick(["wax","ember","spark","flame","wick"]); }
+    toast("You're all set. Start tapping!"); finishOnboard();
+  };
+  onWalletOk = lockOnboard;
+  $("oskip").addEventListener("click", finishOnboard);
+  $("myrank").addEventListener("click", () => { if ($("myrank").classList.contains("nudge")) document.querySelector('[data-open="p-me"]').click(); });
+  let onboarded = false; try { onboarded = localStorage.getItem("wick_onboarded") === "1"; } catch (e) {}
+  if (!onboarded) setTimeout(openOnboard, 400);
+  else if (!seen) setTimeout(() => show(0), 600);
+
+
+  // loop
+  let slow = 0, lastF = performance.now();
+  const loop = now => {
+    const dt = (now - lastF) / 1000; lastF = now; slow += dt;
+    t = tNow() - DELAY; cur = priceAt(t) || cur; if (!camP && cur) camP = cur;
+    if (slow > 0.5) { slow = 0; render(); clock(); }
+    if (hist.length > 1) draw(); else { cx.fillStyle = "#140c08"; cx.fillRect(0, 0, W, H); cx.fillStyle = C.mist; cx.font = "600 15px " + C.F; cx.textAlign = "center"; cx.fillText("Connecting to the live SOL price...", W / 2, H / 2); }
+    requestAnimationFrame(loop);
+  };
+  drawMe(); render(); connect(); requestAnimationFrame(loop);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#wallet,#uname,#chatin').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
