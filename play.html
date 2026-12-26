@@ -660,7 +660,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:16p
         points = m.points; roundEnd = m.roundEnd; top = m.top; online = m.online; pot = m.pot; paidTotal = m.paidTotal; payouts = m.payouts || [];
         if (m.mint) setCA(m.mint);
         msgs.innerHTML = ""; for (const c of m.chat) addMsg(c.name, c.text, c.look);
-        if (m.wallet) { w.value = m.wallet; setLocked(true); } else if (walletSet) setLocked(false);
+        if (m.wallet) { w.value = m.wallet; setLocked(true); try { localStorage.setItem("wick_wallet", m.wallet); } catch (e) {} } else { let sv = ""; try { sv = localStorage.getItem("wick_wallet") || ""; } catch (e) {} if (sv && valid(sv)) { w.value = sv; send({t: "wallet", addr: sv}); } else if (walletSet) setLocked(false); }
+        try { const nm = localStorage.getItem("wick_name"); if (nm && nm !== m.name) send({t: "profile", name: nm}); } catch (e) {}
         connected = true;
         if (hist.length) camP = hist[hist.length - 1].p;
         sendName(); send({t: "profile", look: me});
@@ -681,7 +682,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:16p
       case "board": top = m.top; online = m.online; rank = m.rank; players = m.players; pot = m.pot; break;
       case "chat": addMsg(m.msg.name, m.msg.text, m.msg.look); break;
       case "chatErr": $("chatnote").textContent = m.reason; break;
-      case "wallet": if (m.ok && m.addr) { setLocked(true); onWalletOk(); } else if (m.ok) setLocked(false); else msg.textContent = m.reason; break;
+      case "wallet": if (m.ok && m.addr) { setLocked(true); try { localStorage.setItem("wick_wallet", m.addr); } catch (e) {} onWalletOk(); } else if (m.ok) setLocked(false); else msg.textContent = m.reason; break;
       case "profile": break;
       case "bonus": points = m.points; toast(`+${m.amount} bonus points: ${m.from} joined from your link`); break;
       case "round": points = m.points; roundEnd = m.roundEnd; STEP = m.step; bets = []; orbs.clear(); toast("New round! Everyone's back to 1,000 points"); break;
